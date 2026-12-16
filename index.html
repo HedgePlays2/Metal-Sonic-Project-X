@@ -2,208 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metal Sonic: Project X</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; overflow: hidden; background: #07101d; font-family: Arial, sans-serif; }
-  canvas { display: block; }
-  #hud { position: fixed; inset: 16px auto auto 16px; color: #eaf6ff; z-index: 2; pointer-events: none; text-shadow: 0 2px 8px #000; }
-  #hud h1 { margin: 0 0 6px; font-size: clamp(18px, 3vw, 26px); letter-spacing: 2px; color: #51f3a2; }
-  #hud p { margin: 4px 0; font-size: 13px; color: #d4e5f4; }
-  #speed { color: #62f5b0; font-weight: bold; }
-  #help { position: fixed; right: 14px; bottom: 14px; padding: 10px 13px; border: 1px solid #4deaa0aa; border-radius: 10px; background: #071522cc; color: #eaf6ff; font-size: 12px; line-height: 1.6; z-index: 2; }
-  #notice { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); color: #b8cddd; font-size: 12px; z-index: 2; text-align: center; }
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050a16;font-family:Arial,sans-serif}canvas{display:block}
+#hud{position:fixed;top:18px;left:20px;color:#eaf6ff;z-index:3;text-shadow:0 2px 10px #000;pointer-events:none}
+#hud h1{margin:0;color:#68e8ff;font-size:clamp(18px,3vw,27px);letter-spacing:3px}
+#hud p{margin:6px 0;font-size:11px;letter-spacing:2px;color:#c4d8eb}
+#speed{color:#ff536b;font-weight:bold;font-size:18px}
+#help{position:fixed;right:18px;bottom:18px;padding:12px 15px;border:1px solid #58dff088;border-radius:9px;background:#071323d9;color:#eaf6ff;font-size:11px;line-height:1.8;z-index:3}
+#notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);color:#b9d0e2;font-size:11px;letter-spacing:1px;z-index:3;text-align:center;white-space:nowrap}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 45%,#02061099 100%)}
 </style>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="hud">
-  <h1>METAL SONIC: PROJECT X</h1>
-  <p>PROTOTYPE TEST // EGGNET TRAINING GROUNDS</p>
-  <p>VELOCITY: <span id="speed">0</span></p>
-</div>
-<div id="help"><b>CONTROLS</b><br>WASD / ARROWS — MOVE<br>SPACE — JUMP<br>SHIFT — BOOST</div>
-<div id="notice">Prototype movement test — reach the end of the training runway!</div>
+<div id="hud"><h1>METAL SONIC: PROJECT X</h1><p>EGGMAN EMPIRE // COMBAT SIMULATION</p><p>VELOCITY <span id="speed">000</span></p></div>
+<div id="help"><b>FLIGHT SYSTEMS</b><br>WASD / ARROWS — MOVE<br>SPACE — JUMP<br>SHIFT — BOOST</div>
+<div id="notice">TRAINING SECTOR 01 &nbsp; // &nbsp; PUSH YOUR LIMITS</div><div id="vignette"></div>
 <script type="module">
 import * as THREE from 'three';
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x091426);
-scene.fog = new THREE.Fog(0x091426, 35, 115);
-
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 250);
-camera.position.set(0, 4.5, 9);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xb9dcff, 0x172235, 2.0));
-const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-sun.position.set(-8, 18, 8);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-scene.add(sun);
-
-const mat = (color, metalness=0.25, roughness=0.45, emissive=0x000000) =>
-  new THREE.MeshStandardMaterial({ color, metalness, roughness, emissive, emissiveIntensity: 0.65 });
-const blue = mat(0x087fbd, 0.85, 0.23);
-const dark = mat(0x101b2b, 0.65, 0.3);
-const silver = mat(0xb8d5e5, 0.9, 0.2);
-const red = mat(0xff173d, 0.5, 0.22, 0x8b001a);
-const gold = mat(0xffc52e, 0.65, 0.25);
-const green = mat(0x18e58a, 0.5, 0.25, 0x087c42);
-
-function box(parent, size, material, pos, rot) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
-  m.position.set(...pos);
-  if (rot) m.rotation.set(...rot);
-  m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x071323);scene.fog=new THREE.Fog(0x071323,42,150);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,260);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb9e8ff,0x101321,2.0));
+const keyLight=new THREE.DirectionalLight(0xd8f2ff,3.1);keyLight.position.set(-9,19,12);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1536,1536);scene.add(keyLight);
+const rim=new THREE.PointLight(0x087dff,95,38);rim.position.set(5,7,-8);scene.add(rim);
+const redLight=new THREE.PointLight(0xff183f,65,22);redLight.position.set(-5,5,2);scene.add(redLight);
+const M=(c,metal=.5,rough=.3,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:em,emissiveIntensity:.8});
+const blue=M(0x087fc4,.88,.22),blueLight=M(0x26b8f0,.78,.2),blueDark=M(0x06416f,.85,.26),navy=M(0x11142f,.55,.24),black=M(0x080d18,.35,.3),silver=M(0xb8d0dc,.9,.2),white=M(0xeaf4f7,.55,.23),red=M(0xff173d,.5,.2,0x9b001e),yellow=M(0xffc52f,.65,.24),rubber=M(0x171b2a,.25,.62),gold=M(0xff9d35,.7,.24);
+function mesh(g,m,p,par=scene){const o=new THREE.Mesh(g,m);o.position.set(...p);o.castShadow=true;o.receiveShadow=true;par.add(o);return o}
+function ball(par,p,s,m,seg=24){const o=mesh(new THREE.SphereGeometry(1,seg,18),m,p,par);o.scale.set(...s);return o}
+function box(par,p,s,m,r=[0,0,0]){const o=mesh(new THREE.BoxGeometry(...s),m,p,par);o.rotation.set(...r);return o}
+function rod(par,a,b,r1,r2,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),14),m,A.clone().add(B).multiplyScalar(.5).toArray(),par);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+function plate(par,pts,depth,m,pos=[0,0,0],bevel=.08){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:bevel,bevelThickness:bevel});const o=mesh(g,m,pos,par);return o}
+// Runway with layered panels and luminous rails
+const floorMat=M(0x15283d,.45,.58),panelMat=M(0x203b55,.6,.42),cyan=M(0x16c9ee,.5,.2,0x087d9c);
+box(scene,[42,1,180],[0,0,0],floorMat); // replaced below by correctly positioned floor
+scene.children[scene.children.length-1].position.set(0,-.65,-55);
+for(const x of [-7.8,7.8])box(scene,[.12,.06,170],[x,-.08,-55],cyan);
+for(let z=14;z>-145;z-=7){box(scene,[13,.045,.09],[0,-.1,z],panelMat);for(const x of [-3.9,3.9])box(scene,[.08,.05,2.2],[x,-.09,z-2],cyan)}
+for(let z=10;z>-145;z-=18)for(const side of [-1,1]){
+ const h=7+(Math.abs(z)%3);box(scene,[3,h,3],[side*13,h/2-.5,z-5],navy);box(scene,[3.1,.22,3.1],[side*13,h-.38,z-5],blueDark);box(scene,[.24,2,.24],[side*11.35,2,z-5],cyan);
+ for(let y=1;y<h-1;y+=2)box(scene,[3.04,.07,3.04],[side*13,y-.4,z-5],panelMat);
 }
-function sphere(parent, radius, material, pos, scale=[1,1,1]) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 16), material);
-  m.position.set(...pos); m.scale.set(...scale); m.castShadow = true; parent.add(m); return m;
+for(let z=-12;z>-140;z-=22){const hoop=mesh(new THREE.TorusGeometry(2.5,.075,10,48),gold,[0,2.7,z]);hoop.rotation.y=Math.PI/2;const hoop2=mesh(new THREE.TorusGeometry(2.38,.035,8,48),cyan,[0,2.7,z]);hoop2.rotation.y=Math.PI/2}
+const stars=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0x6dbbe0,size:.12,transparent:true,opacity:.6}));const arr=[];for(let i=0;i<500;i++)arr.push((Math.random()-.5)*100,Math.random()*35-2,-Math.random()*180);stars.geometry.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));scene.add(stars);
+// Metal Sonic: custom silhouette plates, articulated limbs and chest turbine
+const player=new THREE.Group();scene.add(player);const rig=new THREE.Group();player.add(rig);
+const torso=new THREE.Group();rig.add(torso);
+// Narrow armored torso and shoulder shell
+ball(torso,[0,1.38,0],[.53,.72,.39],blue,32);
+ball(torso,[0,1.62,-.015],[.58,.42,.4],blueLight,32);
+box(torso,[.55,.16,.42],[0,1.05,0],blueDark);
+ball(torso,[-.47,1.78,0],[.25,.23,.28],silver);ball(torso,[.47,1.78,0],[.25,.23,.28],silver);
+ball(torso,[-.51,1.77,-.03],[.18,.16,.22],white);ball(torso,[.51,1.77,-.03],[.18,.16,.22],white);
+// Chest turbine bezel facing forward (-Z), with segmented iris
+ball(torso,[0,1.49,-.365],[.39,.42,.115],silver,32);
+ball(torso,[0,1.49,-.46],[.325,.35,.075],blueDark,32);
+const turbine=ball(torso,[0,1.49,-.52],[.27,.29,.045],M(0x9b3b36,.65,.3),32);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const vane=box(torso,[.11,.025,.025],[Math.sin(a)*.17,1.49+Math.cos(a)*.19,-.565],gold,[0,0,-a]);}
+ball(torso,[0,1.49,-.58],[.105,.105,.035],black,24);ball(torso,[0,1.49,-.61],[.035,.035,.025],gold);
+// Head silhouette: broad swept crown with pointed rear quills
+const head=new THREE.Group();head.position.set(0,2.43,0);rig.add(head);
+plate(head,[[-.72,-.25],[-.93,-.04],[-.82,.22],[-.62,.2],[-.48,.72],[-.28,1.23],[.03,1.42],[.43,1.18],[.72,.76],[.78,.24],[.94,.17],[.85,-.2],[.62,-.56],[.28,-.76],[-.25,-.72],[-.65,-.48]],.58,blue,[0,0,-.22],.07);
+ball(head,[0,.1,-.03],[.69,.72,.48],blue,32);
+// side swept quill fins with light-blue outer facets
+plate(head,[[-.55,.25],[-.78,.46],[-.69,.92],[-.45,1.23],[-.24,1.35],[-.33,.8],[-.2,.38]],.16,blueLight,[-.02,0,.39],.025);
+plate(head,[[.55,.25],[.78,.46],[.69,.92],[.45,1.23],[.24,1.35],[.33,.8],[.2,.38]],.16,blueLight,[-.02,0,.39],.025);
+// Tall swept-back central crest
+plate(head,[[-.35,.35],[-.23,1.04],[-.05,1.52],[.22,1.38],[.47,.95],[.54,.45],[.22,.64]],.19,blue,[0,0,.33],.035);
+// ears and inner ear panels
+plate(head,[[-.66,.28],[-.77,.83],[-.55,.98],[-.35,.55],[-.29,.25]],.15,navy,[0,0,-.04],.025);
+plate(head,[[.66,.28],[.77,.83],[.55,.98],[.35,.55],[.29,.25]],.15,navy,[0,0,-.04],.025);
+plate(head,[[-.61,.38],[-.69,.76],[-.55,.83],[-.4,.48],[-.36,.32]],.04,red,[0,0,-.09],.01);
+plate(head,[[.61,.38],[.69,.76],[.55,.83],[.4,.48],[.36,.32]],.04,red,[0,0,-.09],.01);
+// Dark face mask and sharp red eyes
+plate(head,[[-.58,.19],[-.42,.38],[-.12,.42],[0,.35],[.12,.42],[.42,.38],[.58,.19],[.42,-.35],[.12,-.52],[0,-.48],[-.12,-.52],[-.42,-.35]],.08,navy,[0,0,-.505],.025);
+for(const side of [-1,1]){
+ const eye=plate(head,[[-.24,.03],[-.04,.11],[.03,-.16],[-.1,-.24],[-.25,-.1]],.025,red,[side*.0,0,-.61],.008);
+ eye.position.x=side*.22;
+ ball(head,[side*.22,-.07,-.64],[.055,.09,.025],M(0xff6b82,.2,.2,0xff163b),16);
 }
-function cone(parent, radius, height, material, pos, rot=[0,0,0]) {
-  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 12), material);
-  m.position.set(...pos); m.rotation.set(...rot); m.castShadow = true; parent.add(m); return m;
+// muzzle/chin and mouth vent
+plate(head,[[-.27,-.34],[0,-.5],[.27,-.34],[.17,-.58],[0,-.64],[-.17,-.58]],.06,blueDark,[0,0,-.58],.02);
+box(head,[.3,.035,.035],[0,-.43,-.655],black);
+// rear head fins
+for(const side of [-1,1])plate(head,[[side*.52,.05],[side*.9,-.1],[side*.78,-.42],[side*.48,-.56]],.18,blueDark,[0,0,.22],.025);
+// Limbs constructed from mechanical segments with spherical joints
+const arms=[],legs=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.58,1.76,0);rig.add(arm);arms.push(arm);
+ ball(arm,[side*.08,-.04,0],[.24,.24,.25],silver);
+ rod(arm,[side*.08,-.12,0],[side*.3,-.55,-.02],.13,.105,silver);
+ ball(arm,[side*.3,-.55,-.02],[.16,.16,.16],blueDark);
+ rod(arm,[side*.3,-.58,-.02],[side*.43,-.98,-.12],.105,.13,silver);
+ ball(arm,[side*.43,-.98,-.12],[.18,.18,.17],blue);
+ // armored forearm cuff
+ const cuff=mesh(new THREE.CylinderGeometry(.16,.13,.25,12),blue,[side*.39,-.78,-.08],arm);cuff.rotation.z=side*-.22;
+ // wrist and palm
+ ball(arm,[side*.46,-1.12,-.14],[.19,.2,.12],blueDark);
+ for(let f=0;f<4;f++){const fx=side*(.34+f*.075);rod(arm,[fx,-1.18,-.17],[fx+side*.035,-1.43-(f===1||f===2?.06:0),-.2],.045,.028,silver);ball(arm,[fx+side*.035,-1.43-(f===1||f===2?.06:0),-.2],[.04,.045,.04],white,12)}
+ rod(arm,[side*.34,-1.13,-.16],[side*.18,-1.3,-.22],.055,.035,silver);
+ const leg=new THREE.Group();leg.position.set(side*.27,.95,0);rig.add(leg);legs.push(leg);
+ ball(leg,[0,-.08,0],[.23,.24,.24],blueDark);
+ rod(leg,[0,-.18,0],[side*.035,-.63,0],.14,.105,silver);
+ ball(leg,[side*.035,-.64,0],[.16,.16,.16],blue);
+ rod(leg,[side*.035,-.68,0],[side*.07,-1.02,-.02],.105,.14,silver);
+ ball(leg,[side*.07,-1.04,-.02],[.19,.17,.18],blueDark);
+ // aerodynamic shoe, red toe and white racing stripe
+ const shoe=new THREE.Group();shoe.position.set(side*.08,-1.2,-.2);leg.add(shoe);
+ ball(shoe,[0,0,-.08],[.36,.23,.53],red,24);
+ ball(shoe,[0,-.09,-.18],[.37,.16,.4],rubber,24);
+ box(shoe,[.67,.09,.18],[0,.08,-.12],white,[0,0,0]);
+ box(shoe,[.68,.055,.1],[0,-.005,-.28],blueDark);
+ ball(shoe,[0,.16,.12],[.26,.08,.2],blue,20);
 }
-
-// Training runway
-const floor = new THREE.Mesh(new THREE.BoxGeometry(34, 1, 150), mat(0x1a2c40, 0.35, 0.7));
-floor.position.set(0, -0.55, -48); floor.receiveShadow = true; scene.add(floor);
-const lane = mat(0x2c4962, 0.35, 0.6);
-for (let x of [-5.8, 5.8]) box(scene, [0.16,0.035,145], green, [x, -0.025, -48]);
-for (let z=10; z>-120; z-=8) box(scene, [0.16,0.025,3.2], lane, [0,-0.025,z]);
-
-// Industrial towers and glowing lamps
-for (let z=8; z>-125; z-=13) {
-  for (let side of [-1,1]) {
-    const h = 4 + (Math.abs(Math.floor(z)) % 3);
-    box(scene, [2.4,h,2.4], dark, [side*12,h/2-0.5,z-3]);
-    box(scene, [2.48,0.18,2.48], blue, [side*12,h+0.08-0.5,z-3]);
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22,1.1,0.22), green);
-    lamp.position.set(side*10.7, 1.1, z-3); scene.add(lamp);
-  }
-}
-for (let z=-15; z>-120; z-=20) {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1,0.12,10,32), gold);
-  ring.position.set(0,2.7,z); ring.rotation.y = Math.PI/2; scene.add(ring);
-}
-
-// A stylized robotic placeholder built from primitive geometry
-const player = new THREE.Group();
-scene.add(player);
-const body = new THREE.Group(); player.add(body);
-sphere(body, 0.48, blue, [0,1.35,0], [0.78,1.05,0.58]);
-box(body,[0.55,0.32,0.62],dark,[0,1.12,0.02]);
-sphere(body,0.49,silver,[0,2.05,0],[0.92,0.92,0.82]);
-// Face visor and eyes
-box(body,[0.72,0.25,0.13],dark,[0,2.08,-0.43]);
-box(body,[0.57,0.11,0.055],red,[0,2.08,-0.51]);
-sphere(body,0.09,mat(0xffffff,0.1,0.2),[-0.17,2.1,-0.55],[0.7,0.65,0.35]);
-sphere(body,0.09,mat(0xffffff,0.1,0.2),[0.17,2.1,-0.55],[0.7,0.65,0.35]);
-// Ears and swept-back head fins
-box(body,[0.22,0.58,0.24],blue,[-0.62,2.35,0.02],[0,0,-0.22]);
-box(body,[0.22,0.58,0.24],blue,[0.62,2.35,0.02],[0,0,0.22]);
-cone(body,0.34,1.05,blue,[-0.28,2.65,0.38],[0.7,0,0.3]);
-cone(body,0.34,1.05,blue,[0.28,2.65,0.38],[0.7,0,-0.3]);
-cone(body,0.28,0.85,blue,[0,2.7,0.48],[0.75,0,0]);
-// Arms
-const arms=[];
-for (let side of [-1,1]) {
-  const arm = new THREE.Group(); arm.position.set(side*0.55,1.55,0); body.add(arm); arms.push(arm);
-  sphere(arm,0.2,dark,[side*0.17,-0.18,0],[0.85,1.2,0.9]);
-  box(arm,[0.3,0.48,0.3],blue,[side*0.2,-0.48,0]);
-  sphere(arm,0.22,silver,[side*0.2,-0.78,-0.02],[1,0.8,1]);
-  box(arm,[0.3,0.13,0.34],gold,[side*0.2,-0.84,-0.02]);
-}
-// Legs and feet
-const legs=[];
-for (let side of [-1,1]) {
-  const leg = new THREE.Group(); leg.position.set(side*0.25,0.95,0); body.add(leg); legs.push(leg);
-  box(leg,[0.28,0.5,0.3],dark,[0,-0.25,0]);
-  box(leg,[0.42,0.22,0.68],blue,[0,-0.52,-0.17]);
-  box(leg,[0.44,0.09,0.48],silver,[0,-0.65,-0.18]);
-}
-// Back engine
-box(body,[0.5,0.52,0.28],dark,[0,1.45,0.48]);
-for (let side of [-1,1]) sphere(body,0.13,green,[side*0.16,1.43,0.65],[0.8,0.8,0.6]);
-
-player.position.set(0,0,5);
-
-const keys = Object.create(null);
-addEventListener('keydown', e => {
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
-  keys[e.key.toLowerCase()] = true;
-});
-addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-
-let vx=0, vz=0, vy=0, grounded=true, facing=0;
-const clock = new THREE.Clock();
-const speedText = document.getElementById('speed');
-const cameraTarget = new THREE.Vector3();
-const desiredCamera = new THREE.Vector3();
-
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.04);
-  const forward = keys.w || keys.arrowup;
-  const backward = keys.s || keys.arrowdown;
-  const left = keys.a || keys.arrowleft;
-  const right = keys.d || keys.arrowright;
-  const boost = keys.shift;
-  const inputX = (right?1:0) - (left?1:0);
-  const inputZ = (backward?1:0) - (forward?1:0);
-  const inputLength = Math.hypot(inputX,inputZ) || 1;
-  const maxSpeed = boost ? 25 : 15;
-  const accel = 30;
-  if (inputX || inputZ) {
-    vx += (inputX/inputLength * maxSpeed - vx) * Math.min(1,accel*dt);
-    vz += (inputZ/inputLength * maxSpeed - vz) * Math.min(1,accel*dt);
-    facing = Math.atan2(vx, -vz);
-  } else {
-    vx *= Math.pow(0.90,dt*60);
-    vz *= Math.pow(0.90,dt*60);
-  }
-  if (keys[' '] && grounded) { vy=10.5; grounded=false; }
-  vy -= 25*dt;
-  player.position.x += vx*dt;
-  player.position.z += vz*dt;
-  player.position.y += vy*dt;
-  if (player.position.y < 0) { player.position.y=0; vy=0; grounded=true; }
-  player.position.x = THREE.MathUtils.clamp(player.position.x,-14,14);
-  player.position.z = THREE.MathUtils.clamp(player.position.z,-132,12);
-  player.rotation.y += THREE.MathUtils.euclideanModulo(facing-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;
-  player.rotation.y = facing;
-  const run = Math.min(1,Math.hypot(vx,vz)/9);
-  body.position.y = grounded ? Math.abs(Math.sin(clock.elapsedTime*13))*0.035*run : 0;
-  legs[0].rotation.x = Math.sin(clock.elapsedTime*13)*0.65*run;
-  legs[1].rotation.x = -Math.sin(clock.elapsedTime*13)*0.65*run;
-  arms[0].rotation.x = -Math.sin(clock.elapsedTime*13)*0.45*run;
-  arms[1].rotation.x = Math.sin(clock.elapsedTime*13)*0.45*run;
-  speedText.textContent = Math.round(Math.hypot(vx,vz)*10);
-  cameraTarget.set(player.position.x,player.position.y+1.5,player.position.z);
-  desiredCamera.set(player.position.x,player.position.y+4.1,player.position.z+8.5);
-  camera.position.lerp(desiredCamera,1-Math.pow(0.001,dt));
-  camera.lookAt(cameraTarget);
-  renderer.render(scene,camera);
-}
+player.position.set(0,0,6);
+// Ground glow and boost particles
+const glow=mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0x087fc4,transparent:true,opacity:.17,depthWrite:false}),[0,-.12,0]);glow.rotation.x=-Math.PI/2;player.add(glow);
+const sparks=[];for(let i=0;i<26;i++){const s=mesh(new THREE.SphereGeometry(.035,8,8),cyan,[0,-10,0]);sparks.push(s)}
+const keys={};addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+let vx=0,vz=0,vy=0,grounded=true,facing=0;const clock=new THREE.Clock(),speedText=document.getElementById('speed');const target=new THREE.Vector3(),camGoal=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ const f=keys.w||keys.arrowup,b=keys.s||keys.arrowdown,l=keys.a||keys.arrowleft,r=keys.d||keys.arrowright,boost=keys.shift;
+ const ix=(r?1:0)-(l?1:0),iz=(b?1:0)-(f?1:0),len=Math.hypot(ix,iz)||1,max=boost?26:15;
+ if(ix||iz){vx+=(ix/len*max-vx)*Math.min(1,24*dt);vz+=(iz/len*max-vz)*Math.min(1,24*dt);facing=Math.atan2(vx,-vz)}else{vx*=Math.pow(.91,dt*60);vz*=Math.pow(.91,dt*60)}
+ if(keys[' ']&&grounded){vy=10.5;grounded=false}vy-=25*dt;player.position.x+=vx*dt;player.position.z+=vz*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;grounded=true}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-15,15);player.position.z=THREE.MathUtils.clamp(player.position.z,-150,14);
+ const angleDelta=THREE.MathUtils.euclideanModulo(facing-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;player.rotation.y+=angleDelta*Math.min(1,8*dt);
+ const run=Math.min(1,Math.hypot(vx,vz)/9);torso.position.y=grounded?Math.abs(Math.sin(t*13))*.035*run:0;
+ legs[0].rotation.x=Math.sin(t*13)*.62*run;legs[1].rotation.x=-Math.sin(t*13)*.62*run;arms[0].rotation.x=-Math.sin(t*13)*.38*run;arms[1].rotation.x=Math.sin(t*13)*.38*run;
+ head.rotation.z=Math.sin(t*2)*.018;head.rotation.x=boost?-.045:0;glow.material.opacity=boost?.32:.15;
+ sparks.forEach((s,i)=>{const a=t*8+i*2.4,spread=boost?1.25:.45;s.position.set(Math.sin(a)*spread,-.05+Math.abs(Math.sin(a*1.7))*.5,.45+Math.cos(a)*spread);s.visible=boost&&run>.2});
+ speedText.textContent=String(Math.round(Math.hypot(vx,vz)*10)).padStart(3,'0');
+ target.set(player.position.x,player.position.y+2.05,player.position.z);
+ camGoal.set(player.position.x*.72,player.position.y+4.3,player.position.z+9.8);
+ camera.position.lerp(camGoal,1-Math.pow(.001,dt));camera.lookAt(target);
+ rim.position.set(player.position.x+5,7,player.position.z-8);redLight.position.set(player.position.x-5,5,player.position.z+2);
+ renderer.render(scene,camera)}
 animate();
-
-addEventListener('resize', () => {
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-});
-</script>
-</body>
-</html>
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script></body></html>
